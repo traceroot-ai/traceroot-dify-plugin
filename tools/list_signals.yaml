@@ -1,0 +1,71 @@
+identity:
+  name: list_signals
+  author: traceroot-ai
+  label:
+    en_US: List signals
+    zh_Hans: 列出 signal
+description:
+  human:
+    en_US: List the problems your agent keeps running into
+    zh_Hans: 列出 agent 反复遇到的问题
+  llm: List signals, newest first. A signal is one recurring problem that traceroot grouped from many traces, with
+    its status, how often it was hit and how often it came back after being resolved. Use it to find recurring failures;
+    then call get_signal for the cause.
+parameters:
+- name: status
+  type: select
+  required: false
+  label:
+    en_US: Status
+    zh_Hans: 状态
+  human_description:
+    en_US: Which signals to list
+    zh_Hans: 要列出哪种状态的 signal
+  llm_description: open, resolved, dismissed or all. Default open.
+  form: llm
+  default: open
+  options:
+  - value: open
+    label:
+      en_US: Open
+      zh_Hans: 未解决
+  - value: resolved
+    label:
+      en_US: Resolved
+      zh_Hans: 已解决
+  - value: dismissed
+    label:
+      en_US: Dismissed
+      zh_Hans: 已忽略
+  - value: all
+    label:
+      en_US: All
+      zh_Hans: 全部
+- name: limit
+  type: number
+  required: false
+  label:
+    en_US: Limit
+    zh_Hans: 数量上限
+  human_description:
+    en_US: How many signals to return, from 1 to 100
+    zh_Hans: 最多返回多少条 signal，1 到 100
+  llm_description: How many signals to return, 1 to 100. Default 20.
+  form: llm
+  default: 20
+  min: 1
+  max: 100
+output_schema:
+  type: object
+  properties:
+    signals:
+      type: array
+      items:
+        type: object
+      description: The signals, newest first
+    total:
+      type: integer
+      description: How many signals match in total
+extra:
+  python:
+    source: tools/list_signals.py

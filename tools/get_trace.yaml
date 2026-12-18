@@ -1,0 +1,48 @@
+identity:
+  name: get_trace
+  author: traceroot-ai
+  label:
+    en_US: Get a trace
+    zh_Hans: 查看一条 trace
+description:
+  human:
+    en_US: Read every step of one agent run
+    zh_Hans: 查看一次 agent 运行的每一步
+  llm: 'Read one trace by ID: its steps in order, with status, error message, model, tokens and cost. Set include_io
+    to true to also read prompts, tool inputs and outputs.'
+parameters:
+- name: trace_id
+  type: string
+  required: true
+  label:
+    en_US: Trace ID
+    zh_Hans: trace ID
+  human_description:
+    en_US: ID of the trace to read
+    zh_Hans: 要查看的 trace ID
+  llm_description: ID of the trace, from list_traces or get_signal.
+  form: llm
+- name: include_io
+  type: boolean
+  required: false
+  label:
+    en_US: Include inputs and outputs
+    zh_Hans: 包含输入和输出
+  human_description:
+    en_US: Also return prompts, inputs and outputs. These can hold your users' data.
+    zh_Hans: 同时返回 prompt、输入和输出，其中可能有你的用户数据
+  llm_description: Set to true to include each step's input and output. Long values are shortened.
+  form: llm
+  default: false
+output_schema:
+  type: object
+  properties:
+    trace:
+      type: object
+      description: The trace and its steps
+    trace_url:
+      type: string
+      description: Link to the trace in traceroot
+extra:
+  python:
+    source: tools/get_trace.py

@@ -1,0 +1,100 @@
+identity:
+  name: list_traces
+  author: traceroot-ai
+  label:
+    en_US: List traces
+    zh_Hans: 列出 trace
+description:
+  human:
+    en_US: List recent agent runs, newest first
+    zh_Hans: 列出最近的 agent 运行，最新的在前
+  llm: List recent traces (one trace is one agent run) from the traceroot project, newest first, with time, duration,
+    error count, tokens, cost and a link. Use it to find runs; then call get_trace for the steps of one run.
+parameters:
+- name: last_hours
+  type: number
+  required: false
+  label:
+    en_US: Last hours
+    zh_Hans: 最近多少小时
+  human_description:
+    en_US: How far back to look, in hours
+    zh_Hans: 往前查多少小时
+  llm_description: How far back to look, in hours, 1 to 8760. Default 24.
+  form: llm
+  default: 24
+  min: 1
+  max: 8760
+- name: only_errors
+  type: boolean
+  required: false
+  label:
+    en_US: Only traces with errors
+    zh_Hans: 只看有错误的 trace
+  human_description:
+    en_US: Return only traces with at least one failed step
+    zh_Hans: 只返回至少有一步出错的 trace
+  llm_description: Set to true to return only traces with at least one failed step.
+  form: llm
+  default: false
+- name: name
+  type: string
+  required: false
+  label:
+    en_US: Trace name
+    zh_Hans: trace 名称
+  human_description:
+    en_US: Text the trace name contains
+    zh_Hans: trace 名称包含的文字
+  llm_description: Return only traces whose name contains this text.
+  form: llm
+- name: user_id
+  type: string
+  required: false
+  label:
+    en_US: User ID
+    zh_Hans: 用户 ID
+  human_description:
+    en_US: User ID recorded on the trace
+    zh_Hans: trace 上记录的用户 ID
+  llm_description: Return only traces recorded for this user ID.
+  form: llm
+- name: signal_id
+  type: string
+  required: false
+  label:
+    en_US: Signal ID
+    zh_Hans: signal ID
+  human_description:
+    en_US: Return only traces affected by this signal
+    zh_Hans: 只返回受这个 signal 影响的 trace
+  llm_description: Return only traces affected by this signal. Take the ID from list_signals.
+  form: llm
+- name: limit
+  type: number
+  required: false
+  label:
+    en_US: Limit
+    zh_Hans: 数量上限
+  human_description:
+    en_US: How many traces to return, from 1 to 100
+    zh_Hans: 最多返回多少条 trace，1 到 100
+  llm_description: How many traces to return, 1 to 100. Default 20.
+  form: llm
+  default: 20
+  min: 1
+  max: 100
+output_schema:
+  type: object
+  properties:
+    traces:
+      type: array
+      items:
+        type: object
+      description: The traces, newest first
+    total:
+      type: integer
+      description: How many traces match in total
+extra:
+  python:
+    source: tools/list_traces.py

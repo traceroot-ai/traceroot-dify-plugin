@@ -1,0 +1,49 @@
+identity:
+  name: list_evaluation_runs
+  author: traceroot-ai
+  label:
+    en_US: List evaluation runs
+    zh_Hans: 列出评估运行
+description:
+  human:
+    en_US: List recent evaluation runs, newest first
+    zh_Hans: 列出最近的评估运行，最新的在前
+  llm: List recent evaluation runs, newest first, with the version each run tested and its status. Then call get_evaluation_run
+    for the scores.
+parameters:
+- name: evaluation_id
+  type: string
+  required: false
+  label:
+    en_US: Evaluation ID
+    zh_Hans: 评估 ID
+  human_description:
+    en_US: Return only runs of this evaluation
+    zh_Hans: 只返回这个评估的运行
+  llm_description: Return only runs of this evaluation.
+  form: llm
+- name: limit
+  type: number
+  required: false
+  label:
+    en_US: Limit
+    zh_Hans: 数量上限
+  human_description:
+    en_US: How many runs to return, from 1 to 100
+    zh_Hans: 最多返回多少条评估运行，1 到 100
+  llm_description: How many runs to return, 1 to 100. Default 20.
+  form: llm
+  default: 20
+  min: 1
+  max: 100
+output_schema:
+  type: object
+  properties:
+    runs:
+      type: array
+      items:
+        type: object
+      description: The evaluation runs, newest first
+extra:
+  python:
+    source: tools/list_evaluation_runs.py

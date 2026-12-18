@@ -1,0 +1,40 @@
+identity:
+  name: get_signal
+  author: traceroot-ai
+  label:
+    en_US: Get a signal
+    zh_Hans: 查看一个 signal
+description:
+  human:
+    en_US: Read one recurring problem, its recent traces and its root cause
+    zh_Hans: 查看一个反复出现的问题、最近受影响的 trace 和根因
+  llm: 'Read one signal by ID: status, hit count, whether it reopened after a fix, recent trace IDs, the latest
+    summary, and the root cause analysis when one exists. Use it to explain a recurring failure or to check whether
+    a fix held.'
+parameters:
+- name: signal_id
+  type: string
+  required: true
+  label:
+    en_US: Signal ID
+    zh_Hans: signal ID
+  human_description:
+    en_US: ID of the signal to read
+    zh_Hans: 要查看的 signal ID
+  llm_description: ID of the signal, from list_signals.
+  form: llm
+output_schema:
+  type: object
+  properties:
+    signal:
+      type: object
+      description: The signal
+    status:
+      type: string
+      description: open, resolved or dismissed
+    root_cause:
+      type: string
+      description: Root cause analysis, empty when there is none
+extra:
+  python:
+    source: tools/get_signal.py

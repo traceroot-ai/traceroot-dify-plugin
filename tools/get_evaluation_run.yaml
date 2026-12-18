@@ -1,0 +1,42 @@
+identity:
+  name: get_evaluation_run
+  author: traceroot-ai
+  label:
+    en_US: Get an evaluation run
+    zh_Hans: 查看一次评估运行
+description:
+  human:
+    en_US: Read the scores of one evaluation run
+    zh_Hans: 查看一次评估运行的分数
+  llm: 'Read one evaluation run by ID: the version it tested, its status, result counts, mean scores and metrics
+    such as duration and cost. To check a fix, read the runs from before and after it and compare their scores.
+    Compare only runs with the same evaluation_id and dataset_version_id.'
+parameters:
+- name: run_id
+  type: string
+  required: true
+  label:
+    en_US: Run ID
+    zh_Hans: 运行 ID
+  human_description:
+    en_US: ID of the evaluation run to read
+    zh_Hans: 要查看的评估运行 ID
+  llm_description: The evaluation_run_id from list_evaluation_runs.
+  form: llm
+output_schema:
+  type: object
+  properties:
+    run:
+      type: object
+      description: The run's summary
+    status:
+      type: string
+      description: Status of the run
+    scores:
+      type: array
+      items:
+        type: object
+      description: Mean value of each score
+extra:
+  python:
+    source: tools/get_evaluation_run.py
