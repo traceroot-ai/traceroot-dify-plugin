@@ -14,7 +14,7 @@ description:
 icon: icon.png
 tags:
 - agent
-- devtools
+- utilities
 resource:
   memory: 268435456
   permission: {}

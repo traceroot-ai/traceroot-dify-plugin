@@ -34,7 +34,7 @@ output_schema:
       description: open, resolved or dismissed
     root_cause:
       type: string
-      description: Root cause analysis, empty when there is none
+      description: Root cause analysis for this signal, empty when there is none or when it also covers other signals
 extra:
   python:
     source: tools/get_signal.py

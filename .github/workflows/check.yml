@@ -1,0 +1,31 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt pytest
+      - name: Tests
+        run: python -m pytest -q tests
+      - name: Package with the Dify CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIFY_CLI_VERSION: "0.6.18"
+        run: |
+          gh release download "$DIFY_CLI_VERSION" --repo langgenius/dify-plugin-daemon \
+            --pattern dify-plugin-linux-amd64 --dir "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/dify-plugin-linux-amd64"
+          "$RUNNER_TEMP/dify-plugin-linux-amd64" plugin package . -o "$RUNNER_TEMP/traceroot.difypkg"

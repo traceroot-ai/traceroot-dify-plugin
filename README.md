@@ -22,7 +22,7 @@ Every tool is read-only.
 
 You need a traceroot project with data in it. [Get started with tracing](https://traceroot.ai/docs/tracing/get-started) shows how to send the first trace. Signals come from [detectors](https://traceroot.ai/docs/detectors/introduction), so turn on at least one detector to use the signal tools.
 
-1. In [traceroot](https://app.traceroot.ai), open your project's settings and create an API key. Copy it right away, because the full key is shown once.
+1. In [traceroot](https://app.traceroot.ai), open your project's settings and create an API key with **Read only** access, which is all the plugin needs. Copy it right away, because the full key is shown once.
 2. In Dify, open the installed traceroot plugin and add an authorization.
 3. Paste the key into **Project API key**.
 4. Keep **Base URL** as `https://app.traceroot.ai` for traceroot Cloud. If you host traceroot yourself, enter the address of your API, for example `https://traceroot.example.com`.
@@ -34,7 +34,7 @@ A key belongs to one project. To read from another project, add a second authori
 
 Tested on self-hosted Dify 1.21.0 with traceroot Cloud.
 
-Dify must be able to reach the base URL over HTTPS. The plugin sends `GET` requests to `/api/v1/public/` on that address and to no other host.
+The base URL must start with `https://`. Plain `http://` is accepted only for an address on your own machine or private network, such as `http://localhost:8000` or a Docker service name, so the key never crosses the internet unencrypted. The plugin sends `GET` requests to `/api/v1/public/` on that address and to no other host.
 
 ## Examples
 
@@ -48,7 +48,9 @@ Dify must be able to reach the base URL over HTTPS. The plugin sends `GET` reque
 
 Each tool returns `text` and `json`, plus named variables you can select in later workflow nodes, such as `traces`, `signals`, `root_cause` and `scores`.
 
-Long inputs and outputs are shortened, and **Get a trace** returns up to 200 steps. Open `trace_url` to see the full run.
+Long inputs and outputs are shortened, and **Get a trace** returns up to 200 steps. Open `trace_url` to see the full run. An answer larger than 8 MB is refused with a message; read that trace without inputs and outputs.
+
+**Get a signal** returns `root_cause` only when the analysis belongs to that signal alone. When the latest trace raised several signals at once, `root_cause` is empty and `details_note` says why.
 
 ## If something fails
 
@@ -57,6 +59,8 @@ Long inputs and outputs are shortened, and **Get a trace** returns up to 200 ste
 | `traceroot rejected the API key` | Create a new key in the project's settings and update the authorization |
 | `Could not reach traceroot at ...` | Check the base URL, and that your Dify server can reach it |
 | `Trace not found`, `Signal not found`, `Evaluation run not found` | The ID belongs to another project, or the trace is older than your plan's retention |
+| `The base URL must start with https://` | Use the `https://` address of your traceroot API |
+| `The answer from traceroot is larger than 8 MB` | Turn off inputs and outputs in **Get a trace**, or ask for fewer items |
 | `traceroot's rate limit was reached` | Wait for the time in the message, or call the tool less often |
 
 ## Privacy

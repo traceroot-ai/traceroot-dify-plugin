@@ -22,8 +22,8 @@ credentials_for_provider:
       en_US: tr-...
       zh_Hans: tr-...
     help:
-      en_US: Create a key in your project's settings in traceroot
-      zh_Hans: 在 traceroot 的项目设置中创建 API key
+      en_US: Create a key with Read only access in your project's settings in traceroot
+      zh_Hans: 在 traceroot 的项目设置中创建 Read only 权限的 API key
     url: https://traceroot.ai/docs/api-reference/authentication
   base_url:
     type: text-input
@@ -36,8 +36,8 @@ credentials_for_provider:
       en_US: https://app.traceroot.ai
       zh_Hans: https://app.traceroot.ai
     help:
-      en_US: Keep the default for traceroot Cloud. For self-hosted traceroot, enter the address of your API.
-      zh_Hans: 使用 traceroot Cloud 时保留默认值；自部署时填写你的 API 地址。
+      en_US: Keep the default for traceroot Cloud. For self-hosted traceroot, enter the https:// address of your API.
+      zh_Hans: 使用 traceroot Cloud 时保留默认值；自部署时填写你的 API 的 https:// 地址。
 tools:
 - tools/list_traces.yaml
 - tools/get_trace.yaml
