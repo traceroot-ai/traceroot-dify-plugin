@@ -6,6 +6,8 @@ from dify_plugin.entities.tool import ToolInvokeMessage
 
 from traceroot_client import TracerootClient, TracerootError, clip, pick, required_id, to_text
 
+MAX_LOOKUPS = 3
+
 
 class GetSignalTool(Tool):
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage, None, None]:
@@ -21,16 +23,29 @@ class GetSignalTool(Tool):
         result["latest_summary"] = None
         result["root_cause"] = None
         result["details_note"] = None
-        # The explanation lives on the detector result behind a hit. Loop signals have none.
-        detector_hit = next((hit["finding_id"] for hit in hits if hit.get("finding_id")), None)
-        if detector_hit:
+        # The explanation lives on the detector results behind the hits. Loop signals have none.
+        finding_ids = list(dict.fromkeys(hit["finding_id"] for hit in hits if hit.get("finding_id")))
+        unconfirmed = False
+        for position, finding_id in enumerate(finding_ids[:MAX_LOOKUPS]):
             try:
-                detail = client.get("detectors", "findings", detector_hit)
+                detail = client.get("detectors", "findings", finding_id)
             except TracerootError as error:
-                # The signal itself was read, so keep it and say what is missing.
-                result["details_note"] = f"The summary and root cause could not be read: {error}"
-            else:
-                _add_details(result, detail, signal_id)
+                if position == 0:
+                    # The signal itself was read, so keep it and say what is missing.
+                    result["details_note"] = f"The summary and root cause could not be read: {error}"
+                break
+            if position == 0:
+                result["latest_summary"] = clip(_own_summary(detail, signal_id), 2000)
+            analysis, confirmed = _analysis(detail, signal_id)
+            if analysis and confirmed:
+                result["root_cause"] = clip(analysis, 8000)
+                break
+            unconfirmed = unconfirmed or bool(analysis)
+        if unconfirmed and not result["root_cause"]:
+            result["details_note"] = (
+                "A root cause analysis exists for a recent trace, but traceroot's API does not confirm that it "
+                "was written for this signal, so it is left out here. Open the signal in traceroot to read it."
+            )
         yield self.create_variable_message("signal", result)
         yield self.create_variable_message("status", result["status"] or "")
         yield self.create_variable_message("root_cause", result["root_cause"] or "")
@@ -38,20 +53,24 @@ class GetSignalTool(Tool):
         yield self.create_text_message(to_text(result))
 
 
-def _add_details(result: dict[str, Any], detail: dict[str, Any], signal_id: str) -> None:
-    """Copy the summary and root cause that belong to this signal, and nothing from its neighbours."""
-    results = [item for item in detail.get("results") or [] if isinstance(item, dict)]
-    own = next((item for item in results if item.get("signal_id") == signal_id), None)
-    if own:
-        result["latest_summary"] = clip(own.get("summary"), 2000)
-    # One trace can raise several signals, and the analysis is written once for all of them.
-    signal_ids = {item["signal_id"] for item in results if item.get("signal_id")}
+def _own_summary(detail: dict[str, Any], signal_id: str) -> Any:
+    """The summary of the detector result that raised this signal, and nothing from its neighbours."""
+    for item in detail.get("results") or []:
+        if isinstance(item, dict) and item.get("signal_id") == signal_id:
+            return item.get("summary")
+    return None
+
+
+def _analysis(detail: dict[str, Any], signal_id: str) -> tuple[Any, bool]:
+    """Return the analysis on a detector result, and whether it is known to belong to this signal.
+
+    traceroot marks an analysis as inherited when it is the signal's own, kept on the signal and shown on
+    the hits that joined it later. An analysis that ran on the trace itself carries no signal: the hit may
+    have been moved from another signal since. So only an inherited analysis on a result that lists this
+    signal alone is confirmed.
+    """
+    rca = detail.get("rca") or {}
+    analysis = rca.get("result")
+    signal_ids = {item["signal_id"] for item in detail.get("results") or [] if item.get("signal_id")}
     signal_ids.update(item["signal_id"] for item in detail.get("signals") or [] if item.get("signal_id"))
-    analysis = (detail.get("rca") or {}).get("result")
-    if signal_ids == {signal_id}:
-        result["root_cause"] = clip(analysis, 8000)
-    elif analysis:
-        result["details_note"] = (
-            "The latest trace raised more than one signal and its root cause analysis covers all of them, "
-            "so it is left out here. Open the trace in traceroot to read it."
-        )
+    return analysis, bool(analysis) and rca.get("inherited") is True and signal_ids == {signal_id}

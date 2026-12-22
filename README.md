@@ -50,7 +50,7 @@ Each tool returns `text` and `json`, plus named variables you can select in late
 
 Long inputs and outputs are shortened, and **Get a trace** returns up to 200 steps. Open `trace_url` to see the full run. An answer larger than 8 MB is refused with a message; read that trace without inputs and outputs.
 
-**Get a signal** returns `root_cause` only when the analysis belongs to that signal alone. When the latest trace raised several signals at once, `root_cause` is empty and `details_note` says why.
+**Get a signal** returns `root_cause` only when traceroot confirms the analysis belongs to that signal. Otherwise `root_cause` is empty and `details_note` says why, for example when the analysis ran on a trace that raised several signals, or on a trace whose hit may have been moved from another signal.
 
 ## If something fails
 
