@@ -2,6 +2,7 @@
 
 import ipaddress
 import json
+import socket
 from typing import Any
 from urllib.parse import quote, urlsplit
 
@@ -95,7 +96,13 @@ def _is_local(host: str) -> bool:
     try:
         address = ipaddress.ip_address(host)
     except ValueError:
-        return "." not in host or host.endswith(LOCAL_SUFFIXES)
+        if "." in host:
+            return host.endswith(LOCAL_SUFFIXES)
+        try:
+            # The system also reads a lone number (decimal, 0x hex, leading-0 octal) as an IPv4 address.
+            address = ipaddress.ip_address(socket.inet_aton(host))
+        except OSError:
+            return True
     return address.is_loopback or address.is_private or address.is_link_local
 
 
