@@ -29,6 +29,12 @@ def test_plain_http_to_a_remote_host_is_refused_before_any_request(api, url):
     assert api.calls == []
 
 
+@pytest.mark.parametrize("url", ["http://[::1", "http://::1]:8000", "https://[traceroot.example.com]"])
+def test_a_malformed_base_url_is_refused_with_a_clear_message(url):
+    with pytest.raises(TracerootError, match="not a valid address"):
+        TracerootClient({"api_key": "k", "base_url": url})
+
+
 def test_request_is_a_get_with_the_key_and_no_redirects(api):
     api.routes["/api/v1/public/whoami"] = FakeResponse(body={"project_id": "p"})
     assert TracerootClient({"api_key": "k"}).get("whoami") == {"project_id": "p"}

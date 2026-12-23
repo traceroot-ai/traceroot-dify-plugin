@@ -76,7 +76,12 @@ def _read(response: requests.Response, limit: int) -> bytes | None:
 
 def _clean_base_url(value: Any) -> str:
     url = str(value or "").strip().rstrip("/") or DEFAULT_BASE_URL
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError:  # for example an IPv6 address with a missing or stray bracket
+        raise TracerootError(
+            "The base URL is not a valid address. It should look like https://app.traceroot.ai."
+        ) from None
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise TracerootError("The base URL must start with https:// or http://, for example https://app.traceroot.ai.")
     if parts.username or parts.password or parts.query or parts.fragment:
