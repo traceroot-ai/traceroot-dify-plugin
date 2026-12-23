@@ -16,13 +16,25 @@ from traceroot_client import TracerootClient, TracerootError, bounded_int
         "http://192.168.1.20:8000",
         "http://traceroot-api:8000",
         "http://host.docker.internal:8000",
+        "http://traceroot",
+        "http://2130706433",
     ],
 )
 def test_base_url_accepted(url):
     TracerootClient({"api_key": "k", "base_url": url})
 
 
-@pytest.mark.parametrize("url", ["http://traceroot.example.com", "http://8.8.8.8", "ftp://traceroot.example.com"])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://traceroot.example.com",
+        "http://8.8.8.8",
+        "ftp://traceroot.example.com",
+        "http://134744072",
+        "http://0x08080808",
+        "http://01002004010",
+    ],
+)
 def test_plain_http_to_a_remote_host_is_refused_before_any_request(api, url):
     with pytest.raises(TracerootError, match="https://"):
         TracerootClient({"api_key": "k", "base_url": url}).get("whoami")
