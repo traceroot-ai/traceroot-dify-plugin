@@ -8,8 +8,9 @@ description:
   human:
     en_US: Read every step of one agent run
     zh_Hans: 查看一次 agent 运行的每一步
-  llm: 'Read one trace by ID: its steps in order, with status, error message, model, tokens and cost. Set include_io
-    to true to also read prompts, tool inputs and outputs.'
+  llm: 'Read one trace by ID: its steps in order, with status, error message, model, tokens and cost. A trace with
+    more than 200 steps returns its failed steps and the earliest others; spans_left_out says how many are missing.
+    Set include_io to true to also read prompts, tool inputs and outputs.'
 parameters:
 - name: trace_id
   type: string

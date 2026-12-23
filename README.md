@@ -48,7 +48,7 @@ The base URL must start with `https://`. Plain `http://` is accepted only for an
 
 Each tool returns `text` and `json`, plus named variables you can select in later workflow nodes, such as `traces`, `signals`, `root_cause` and `scores`.
 
-Long inputs and outputs are shortened, and **Get a trace** returns up to 200 steps. Open `trace_url` to see the full run. An answer larger than 8 MB is refused with a message; read that trace without inputs and outputs.
+Long inputs and outputs are shortened, and **Get a trace** returns up to 200 steps. A longer run keeps its failed steps first, then its earliest ones; `error_count` and `spans_left_out` cover the whole run. Open `trace_url` to see all of it. An answer larger than 8 MB is refused with a message; read that trace without inputs and outputs.
 
 **Get a signal** returns `root_cause` only when traceroot confirms the analysis belongs to that signal. Otherwise `root_cause` is empty and `details_note` says why, for example when the analysis ran on a trace that raised several signals, or on a trace whose hit may have been moved from another signal.
 
