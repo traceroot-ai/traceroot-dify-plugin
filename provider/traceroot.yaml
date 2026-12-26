@@ -10,6 +10,7 @@ identity:
     zh_Hans: 让 Dify 应用读取 traceroot 中的 trace、反复出现的失败和评估结果。traceroot 是持续改进 AI agent 的开源平台。
   icon: icon.png
   tags:
+  - agent
   - utilities
 credentials_for_provider:
   api_key:
